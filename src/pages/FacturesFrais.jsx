@@ -4,7 +4,7 @@ import {
   getBudget, addBudget, deleteBudget, updateBudget, deleteInvoiceFile, ouvrirFichierProtege,
 } from '../api';
 import Skeleton from '../components/Skeleton';
-import { IconSettings, AVANCES_ACTIF } from '../nav';
+import { IconSettings, AVANCES_ACTIF, accesFacturesSeul } from '../nav';
 import styles from './FacturesFrais.module.css';
 
 const BASE     = import.meta.env.VITE_API_URL || '/mkt';
@@ -300,9 +300,9 @@ export default function FacturesFrais({ user }) {
             <button className={`${styles.tab} ${tab==='factures'?styles.tabOn:''}`} onClick={()=>switchTab('factures')}>
               Factures
             </button>
-            <button className={`${styles.tab} ${tab==='budget'?styles.tabOn:''}`} onClick={()=>switchTab('budget')}>
+            {!accesFacturesSeul(user) && <button className={`${styles.tab} ${tab==='budget'?styles.tabOn:''}`} onClick={()=>switchTab('budget')}>
               Budget
-            </button>
+            </button>}
           </div>
           <div className={styles.toolbarGroup}>
             <button className={styles.navSecondary} onClick={()=>setShowCats(s=>!s)} style={{display:'inline-flex',alignItems:'center',gap:'6px'}}><IconSettings/>Catégories</button>

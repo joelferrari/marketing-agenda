@@ -1,4 +1,4 @@
-import { getModules, HOME_ACCENT, EXTERNAL, getTitles, IconHome, IconLogout } from '../nav';
+import { getModules, HOME_ACCENT, EXTERNAL, getTitles, IconHome, IconLogout, accesFacturesSeul } from '../nav';
 import NotificationBell from './NotificationBell';
 import styles from './AppShell.module.css';
 
@@ -11,6 +11,7 @@ export default function AppShell({ user, page, onNavigate, onLogout, children })
   const mod = active?.mod;               // token data-module du contenu affiché
   const prenom = user?.prenom || 'Émilie';
   const initiale = prenom.slice(0, 1).toUpperCase();
+  const limite = accesFacturesSeul(user);   // compte limité : pas d'accueil, de liens externes ni de notifications
 
   return (
     <div className={styles.shell} data-module={mod}>
@@ -25,10 +26,10 @@ export default function AppShell({ user, page, onNavigate, onLogout, children })
         </div>
 
         <nav className={styles.nav}>
-          <button className={styles.navItem} data-on={page === 'home'} onClick={() => onNavigate('home')}
+          {!limite && <button className={styles.navItem} data-on={page === 'home'} onClick={() => onNavigate('home')}
             style={page === 'home' ? { background: HOME_ACCENT.soft, color: HOME_ACCENT.ink, fontWeight: 600 } : undefined}>
             <span className={styles.navIcon}><IconHome/></span><span className={styles.navLabel}>Accueil</span>
-          </button>
+          </button>}
           {MODULES.map(m => {
             const on = page === m.id;
             return (
@@ -41,9 +42,9 @@ export default function AppShell({ user, page, onNavigate, onLogout, children })
           })}
         </nav>
 
-        <div className={styles.navDivider}/>
-        <div className={styles.navHeading}>Externe</div>
-        {EXTERNAL.map(e => (
+        {!limite && <><div className={styles.navDivider}/>
+        <div className={styles.navHeading}>Externe</div></>}
+        {!limite && EXTERNAL.map(e => (
           <a key={e.href} className={styles.navItem} href={e.href} target="_blank" rel="noreferrer">
             <span className={styles.navIcon}><e.Icon/></span><span className={styles.navLabel}>{e.label}</span>
           </a>
@@ -53,7 +54,7 @@ export default function AppShell({ user, page, onNavigate, onLogout, children })
           <span className={styles.avatar}>{initiale}</span>
           <div className={styles.userMeta}>
             <div className={styles.userName}>{prenom}</div>
-            <div className={styles.userRole}>Marketing</div>
+            <div className={styles.userRole}>{limite ? 'Factures frais' : 'Marketing'}</div>
           </div>
           <button className={styles.logoutBtn} onClick={onLogout} title="Déconnexion" aria-label="Déconnexion">
             <IconLogout/>
@@ -65,7 +66,7 @@ export default function AppShell({ user, page, onNavigate, onLogout, children })
         <header className={styles.topbar}>
           <div className={styles.pageTitle}>{TITLES[page] || 'Accueil'}</div>
           <div className={styles.topbarRight}>
-            <NotificationBell user={user} onNavigate={onNavigate}/>
+            {!limite && <NotificationBell user={user} onNavigate={onNavigate}/>}
           </div>
         </header>
         <div className={styles.content}>{children}</div>

@@ -1,6 +1,6 @@
 import { useState, useEffect } from 'react';
 import { getMe } from './api';
-import { IconSun, IconMoon, AVANCES_ACTIF } from './nav';
+import { IconSun, IconMoon, AVANCES_ACTIF, accesFacturesSeul } from './nav';
 import AppShell from './components/AppShell';
 import Login from './pages/Login';
 import Home from './pages/Home';
@@ -50,6 +50,17 @@ export default function App() {
 
   // Chaque module rend UNIQUEMENT son contenu ; la coquille fournit nav + header.
   let content;
+  if (accesFacturesSeul(user)) {
+    // Compte limité : seulement les Factures frais
+    return (
+      <>
+        <AppShell user={user} page="factures-frais" onNavigate={() => {}} onLogout={logout}>
+          <FacturesFrais user={user}/>
+        </AppShell>
+        <ThemeToggle/>
+      </>
+    );
+  }
   if (page === 'agenda')              content = <Calendar user={user}/>;
   else if (page === 'carte')          content = <CreditCard user={user}/>;
   else if (page === 'factures-frais') content = <FacturesFrais user={user}/>;

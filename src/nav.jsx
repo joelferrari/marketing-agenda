@@ -31,7 +31,12 @@ const rhLabel = (user) => user?.role === 'admin' ? 'RH — Admin' : `RH — ${us
 // Module Avances désactivé pour le moment (pas utilisé) : passer à true pour le réafficher.
 export const AVANCES_ACTIF = false;
 
-export const getModules = (user) => [
+// Compte à accès limité (ex. Céline, rôle « factures ») : uniquement les Factures frais
+export const accesFacturesSeul = (user) => user?.role === 'factures';
+
+export const getModules = (user) => accesFacturesSeul(user) ? [
+  { id:'factures-frais', mod:'factures',  label:'Factures frais',      desc:'Upload et gestion des factures',          color:'#6f9179', deep:'#5a7a64', soft:'#a4bda8', ink:'#213328', Icon:IconReceipt },
+] : [
   { id:'agenda',         mod:'agenda',    label:'Agenda Marketing',    desc:'Campagnes, newsletters et événements',   color:'#c56e6e', deep:'#af5b5b', soft:'#eba5a5', ink:'#571f1f', Icon:IconCalendar },
   { id:'carte',          mod:'carte',     label:'Carte de crédit',     desc:'Dépenses et virements de la carte',       color:'#e39b45', deep:'#c9842f', soft:'#ffca8c', ink:'#553611', Icon:IconCard },
   { id:'factures-frais', mod:'factures',  label:'Factures frais',      desc:'Upload et gestion des factures',          color:'#6f9179', deep:'#5a7a64', soft:'#a4bda8', ink:'#213328', Icon:IconReceipt },
